@@ -80,15 +80,3 @@ PINNs/
 | B8 | Kovasznay Flow | Fluid only | Exact analytical |
 | B9 | Flow Past a Cylinder | Fluid only | Drag/lift & wake |
 | B10 | Orszag-Tang Vortex | Full 3-way | MHD turbulence |
-
-## Citation
-
-If you use APEX-PINN in your research, please cite:
-
-```bibtex
-@article{apex-pinn-2026,
-  title={APEX-PINN: A Unified Framework for Residual-Adaptive, Physics-Exact
-         Neural PDE Solvers with Multi-Architecture Benchmarking},
-  year={2026}
-}
-```
