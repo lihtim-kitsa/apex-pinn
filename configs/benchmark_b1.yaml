@@ -1,0 +1,27 @@
+# B1: Lid-Driven Cavity Flow  (validation benchmark)
+base: default.yaml
+
+problem:
+  name: "navier_stokes"
+  physics:
+    Re: 100.0
+    Ha: 0.0      # no magnetic field
+    Ra: 0.0      # no buoyancy
+    Pr: 0.71
+    Rem: 0.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: false    # no B field
+
+training:
+  epochs: 10000
+
+collocation:
+  n_interior: 5000
+  n_boundary: 1000
+  n_initial: 500
+
+multi_fidelity:
+  enabled: false

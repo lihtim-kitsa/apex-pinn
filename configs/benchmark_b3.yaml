@@ -1,0 +1,19 @@
+# B3: Hartmann Channel Flow  (has analytical solution)
+base: default.yaml
+
+problem:
+  name: "navier_stokes_em"
+  physics:
+    Re: 100.0
+    Ha: 10.0
+    Ra: 0.0
+    Pr: 0.71
+    Rem: 1.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: true
+
+training:
+  epochs: 10000

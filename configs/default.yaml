@@ -1,0 +1,113 @@
+# =============================================================
+# APEX-PINN  —  Default (base) configuration
+# =============================================================
+# All benchmark-specific configs inherit from this file via
+#   base: default.yaml
+
+# ----- Problem description -----------------------------------
+problem:
+  name: "coupled_mhd"        # navier_stokes | heat | em | coupled_mhd
+  spatial_dim: 2
+  domain:
+    x: [0.0, 1.0]
+    y: [0.0, 1.0]
+  time:
+    t_start: 0.0
+    t_end: 1.0
+  # Non-dimensional parameters (defaults → moderate coupling)
+  physics:
+    Re: 100.0        # Reynolds number
+    Ha: 10.0         # Hartmann number
+    Ra: 1.0e4        # Rayleigh number
+    Pr: 0.71         # Prandtl number
+    Rem: 1.0         # Magnetic Reynolds number
+
+# ----- Architecture -----------------------------------------
+architecture:
+  name: "mlp"               # mlp | kan | transformer
+  input_dim: 6              # (x, y, t, Ha, Ra, Rem)
+  output_dim: 6             # (ψ, p, T, A, aux1, aux2)
+  # MLP-specific
+  mlp:
+    hidden_dims: [256, 256, 256, 256, 256]
+    num_frequencies: 64
+    sigma: 1.0
+  # KAN-specific
+  kan:
+    hidden_dims: [64, 64, 64]
+    grid_size: 5
+  # Transformer-specific
+  transformer:
+    embed_dim: 64
+    num_heads: 4
+    num_layers: 4
+
+# ----- Hard constraints --------------------------------------
+hard_constraints:
+  enabled: true
+  div_free_velocity: true    # enforce via stream function
+  div_free_B: true           # enforce via vector potential
+
+# ----- Training ----------------------------------------------
+training:
+  seed: 42
+  epochs: 10000
+  optimizer:
+    name: "adam"              # adam | lbfgs | adam_lbfgs
+    lr: 1.0e-3
+    weight_decay: 1.0e-5
+    # L-BFGS switch epoch (only for adam_lbfgs)
+    lbfgs_start_epoch: 7000
+    lbfgs_lr: 1.0
+    lbfgs_max_iter: 20
+  scheduler:
+    name: "cosine"            # cosine | step | none
+    T_max: 10000
+    eta_min: 1.0e-6
+
+# ----- Collocation points -----------------------------------
+collocation:
+  n_interior: 5000
+  n_boundary: 1000
+  n_initial: 500
+  adaptive:
+    enabled: true
+    # Phase transitions (epoch → point count)
+    phases:
+      - {epoch: 0,    n_interior: 5000,  mode: "uniform"}
+      - {epoch: 2000, n_interior: 10000, mode: "residual_weighted"}
+      - {epoch: 5000, n_interior: 15000, mode: "mixed"}
+    # Exponents for residual weighting  P(x) ∝ |R|^alpha
+    alpha: 1.0
+
+# ----- Multi-fidelity ----------------------------------------
+multi_fidelity:
+  enabled: false
+  stages:
+    - {name: "analytical", epochs: 2000, data_weight: 1.0}
+    - {name: "sparse_fem", epochs: 3000, data_weight: 0.5, n_data: 200}
+    - {name: "physics_only", epochs: 5000, data_weight: 0.0}
+
+# ----- Loss weights ------------------------------------------
+loss:
+  # Learnable task weights (GradNorm-style)
+  learnable_weights: true
+  initial_weights:
+    pde_ns: 1.0
+    pde_heat: 1.0
+    pde_em: 1.0
+    bc: 10.0
+    ic: 10.0
+    data: 1.0
+
+# ----- Evaluation --------------------------------------------
+evaluation:
+  every_n_epochs: 500
+  metrics: ["l2_relative", "max_error", "div_violation", "energy_balance"]
+
+# ----- Output ------------------------------------------------
+output:
+  results_dir: "results"
+  save_checkpoints: true
+  checkpoint_every: 2000
+  tensorboard: true

@@ -1,0 +1,19 @@
+# B7: Rayleigh-Bénard Convection
+base: default.yaml
+
+problem:
+  name: "navier_stokes_heat"
+  physics:
+    Re: 1.0
+    Ha: 0.0
+    Ra: 1.0e5
+    Pr: 0.71
+    Rem: 0.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: false
+
+training:
+  epochs: 10000

@@ -1,0 +1,41 @@
+# B4: Full Coupled MHD — Inductively Heated Cavity  (main benchmark)
+base: default.yaml
+
+problem:
+  name: "coupled_mhd"
+  physics:
+    Re: 100.0
+    Ha: 10.0
+    Ra: 1.0e4
+    Pr: 0.71
+    Rem: 1.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: true
+
+training:
+  epochs: 20000
+  optimizer:
+    name: "adam_lbfgs"
+    lr: 1.0e-3
+    lbfgs_start_epoch: 15000
+
+collocation:
+  n_interior: 8000
+  n_boundary: 2000
+  n_initial: 1000
+  adaptive:
+    enabled: true
+    phases:
+      - {epoch: 0,     n_interior: 5000,  mode: "uniform"}
+      - {epoch: 3000,  n_interior: 10000, mode: "residual_weighted"}
+      - {epoch: 8000,  n_interior: 15000, mode: "mixed"}
+
+multi_fidelity:
+  enabled: true
+  stages:
+    - {name: "analytical", epochs: 4000, data_weight: 1.0}
+    - {name: "sparse_fem", epochs: 6000, data_weight: 0.5, n_data: 200}
+    - {name: "physics_only", epochs: 10000, data_weight: 0.0}

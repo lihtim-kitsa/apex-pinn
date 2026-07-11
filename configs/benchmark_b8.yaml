@@ -1,0 +1,19 @@
+# B8: Kovasznay Flow
+base: default.yaml
+
+problem:
+  name: "navier_stokes"
+  physics:
+    Re: 40.0
+    Ha: 0.0
+    Ra: 0.0
+    Pr: 0.71
+    Rem: 0.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: false
+
+training:
+  epochs: 10000

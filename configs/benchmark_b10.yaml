@@ -1,0 +1,19 @@
+# B10: Orszag-Tang Vortex
+base: default.yaml
+
+problem:
+  name: "coupled_mhd"
+  physics:
+    Re: 100.0
+    Ha: 10.0
+    Ra: 0.0
+    Pr: 0.71
+    Rem: 100.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: true
+
+training:
+  epochs: 10000

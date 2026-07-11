@@ -1,0 +1,38 @@
+# B5: Inverse Problem — Recover Ha and Ra from sparse data
+base: default.yaml
+
+problem:
+  name: "coupled_mhd"
+  physics:
+    Re: 100.0
+    Ha: 10.0       # TRUE value (hidden from model)
+    Ra: 1.0e4      # TRUE value (hidden from model)
+    Pr: 0.71
+    Rem: 1.0
+
+# Inverse-specific settings
+inverse:
+  enabled: true
+  unknown_params:
+    Ha: 5.0        # Initial GUESS (50% off)
+    Ra: 1.0e3      # Initial GUESS (10x off)
+  known_params:
+    Re: 100.0
+    Pr: 0.71
+    Rem: 1.0
+  n_observations: 100    # sparse data points
+  noise_std: 0.01        # observation noise level
+  epochs: 8000
+  data_weight: 10.0
+  pde_weight: 1.0
+
+hard_constraints:
+  enabled: true
+  div_free_velocity: true
+  div_free_B: true
+
+training:
+  epochs: 8000
+  optimizer:
+    name: "adam"
+    lr: 5.0e-4
